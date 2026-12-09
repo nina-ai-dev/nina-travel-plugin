@@ -1,0 +1,2 @@
+[{"type": "STOP", "tokens": [], "name": "Neustadt Bahnhof", "id": "xx-TEST_xx:2000:1", "lat": 51, "lon": 11, "country": "XX",
+  "tz": "Europe/Berlin", "areas": [{"name": "Neustadt", "adminLevel": 8, "matched": true, "unique": true, "default": true}], "score": -2, "modes": ["REGIONAL_RAIL"]}]

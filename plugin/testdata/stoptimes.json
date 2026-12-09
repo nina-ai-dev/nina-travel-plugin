@@ -1,0 +1,7 @@
+{"stopTimes": [
+  {"place": {"name": "Altstadt Hbf", "stopId": "xx-TEST_xx:1000:1:a", "lat": 50.1, "lon": 10.2, "tz": "Europe/Berlin", "departure": "2026-12-09T13:32:00Z", "scheduledDeparture": "2026-12-09T13:26:00Z", "track": "15",
+             "alerts": [{"headerText": "Lift out of order", "descriptionText": "Platform 15: use the ramp."}]},
+   "mode": "SUBURBAN", "realTime": true, "headsign": "Ostend", "agencyName": "Teststadtbahn", "tripId": "s1", "displayName": "S3", "cancelled": false, "tripCancelled": false},
+  {"place": {"name": "Altstadt Hbf", "stopId": "xx-TEST_xx:1000:1:b", "lat": 50.1, "lon": 10.2, "tz": "Europe/Berlin", "departure": "2026-12-09T13:40:00Z", "scheduledDeparture": "2026-12-09T13:40:00Z"},
+   "mode": "BUS", "realTime": false, "headsign": "Westend", "agencyName": "Testbus", "tripId": "b1", "displayName": "Bus 12", "cancelled": false, "tripCancelled": true}
+ ], "place": {"name": "Altstadt Hbf", "stopId": "xx-TEST_xx:1000:1", "lat": 50.1, "lon": 10.2, "tz": "Europe/Berlin"}, "previousPageCursor": "", "nextPageCursor": ""}

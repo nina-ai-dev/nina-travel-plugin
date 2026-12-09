@@ -1,0 +1,15 @@
+# Travel tied to Nina's ontology (nina-narratives methodology/ONTOLOGY-FIRST.md; checked by ontology/providers.py).
+# The field's entities and operations: nina-narratives ontology/fields/travel.yaml.
+ontology: nina_ontology
+entities:
+  stop: {class: stop}
+  journey: {class: journey}
+  leg: {class: leg}
+  departure: {class: departure}
+  disruption: {class: disruption}
+  carrier: {class: service}
+tools:                          # the field's operations: find_stops, find_journeys, next_departures (all reads)
+  travel_stops: read
+  travel_journeys: read
+  travel_departures: read
+provides: {travel: [journey, leg, stop, departure, disruption]}

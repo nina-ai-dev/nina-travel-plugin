@@ -1,0 +1,6 @@
+nina-travel-plugin
+Copyright © 2026 ibnHatab. Licensed under the GNU General Public License v3 (LICENSE).
+
+Timetable data: Transitous (https://transitous.org/sources/), used under its usage policy
+(https://transitous.org/api/): an open-source, non-commercial client that names itself in its User-Agent and is
+light on the service. Its sources include OpenStreetMap (© OpenStreetMap contributors).
