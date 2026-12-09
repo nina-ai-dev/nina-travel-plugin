@@ -98,3 +98,18 @@ func appendStr(b []byte, s string) []byte {
 	}
 	return append(b, '"')
 }
+
+// later: time a is after time b (RFC 3339; either unreadable: not).
+func later(a, b string) bool {
+	x, err1 := time.Parse(time.RFC3339, a)
+	y, err2 := time.Parse(time.RFC3339, b)
+	return err1 == nil && err2 == nil && x.After(y)
+}
+
+// hm: a time's hours and minutes ("08:31"), as it is written (UTC).
+func hm(s string) string {
+	if t, err := time.Parse(time.RFC3339, s); err == nil {
+		return t.UTC().Format("15:04")
+	}
+	return s
+}

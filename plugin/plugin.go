@@ -12,7 +12,7 @@ import (
 )
 
 // Version is plugin.yaml's (the release checks the tag against plugin.yaml; a test checks this against it).
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // UserAgent names the client as Transitous's usage policy asks: application, version, a way of contact.
 const UserAgent = "nina-travel-plugin/" + Version + " (+https://github.com/nina-ai-dev/nina-travel-plugin)"
@@ -235,13 +235,23 @@ func (p *Plugin) place(args []byte, key string) (id string, err error) {
 	return id, nil
 }
 
-// journeys: travel_journeys {"from"|"from_id", "to"|"to_id", "at", "arrive_by", "top"} →
-// {"journeys": [{departs, arrives, minutes, changes, legs: [{means, line, direction, carrier, from, to, departs,
-// arrives, delay_minutes, cancelled, walk_metres, disruptions}]}], "times", "source"}.
+// journeys: travel_journeys {"from"|"from_id", "to"|"to_id", "at", "arrive_by", "top", "trips"} →
+// {"journeys": [{departs, arrives, planned, minutes, changes, disrupted, disruption, legs: [{means, line, direction,
+// carrier, trip, from, to, departs, arrives, delay_minutes, cancelled, walk_metres, disruptions}]}], "held", "times",
+// "source"}.
+//
+// A journey held (trips: its rides' trip ids, at: its planned leaving time; nina-narratives ontology/fields/travel.yaml
+// watch:): the answer's held says whether that journey still runs as it was (runs), whether it is disrupted and in the
+// carrier's terms why (a ride cancelled, a change no longer reached, or the journey no longer offered), when it arrives
+// and when each of its later rides leaves (changes); its journeys are that one, or what is offered now instead.
 func (p *Plugin) journeys(args []byte) error {
 	at, _ := p.get(args, "at")
 	if at = strings.TrimSpace(at); at != "" && !isTime(at) {
 		return errors.New(`at: a time as 2026-12-10T08:00:00+01:00`)
+	}
+	trips := p.strs(args, "trips")
+	if len(trips) > 0 && at == "" {
+		return errors.New(`trips: with at, the held journey's planned leaving time (its planned)`)
 	}
 	from, err := p.place(args, "from")
 	if err != nil {
@@ -258,7 +268,11 @@ func (p *Plugin) journeys(args []byte) error {
 		return errors.New("no more journeys asked today (" + strconv.Itoa(PlansADay) + " a day: the timetable service is a community's, kept light)")
 	}
 	p.plans++
-	n := strconv.Itoa(p.top(args, 3, 5))
+	top := p.top(args, 3, 5)
+	n := strconv.Itoa(top)
+	if len(trips) > 0 {
+		n = "5" // the journey held is looked for among the next few
+	}
 	u := "/api/v6/plan?fromPlace=" + queryEscape(from) + "&toPlace=" + queryEscape(to) + "&numItineraries=" + n + "&maxItineraries=" + n
 	if at != "" {
 		u += "&time=" + queryEscape(at)
@@ -270,19 +284,43 @@ func (p *Plugin) journeys(args []byte) error {
 	if err != nil {
 		return err
 	}
+	k := p.count(doc, "itineraries")
+	found := -1
+	var heldLook look
+	if len(trips) > 0 {
+		for i := 0; i < k && found < 0; i++ {
+			if j, ok := p.member(doc, "itineraries."+strconv.Itoa(i)); ok {
+				if l := p.look(j); slicesEqual(l.trips, trips) {
+					found, heldLook = i, l
+				}
+			}
+		}
+	}
 	o := append(p.out[:0], `{"journeys":[`...)
-	for i, k := 0, p.count(doc, "itineraries"); i < k; i++ {
+	shown := 0
+	for i := 0; i < k; i++ {
+		if (found >= 0 && i != found) || (found < 0 && shown >= top) {
+			continue
+		}
 		j, ok := p.member(doc, "itineraries."+strconv.Itoa(i))
 		if !ok {
 			continue
 		}
-		if i > 0 {
+		l := p.look(j)
+		if shown > 0 {
 			o = append(o, ',')
 		}
+		shown++
 		o = append(o, `{"journey":`...)
 		o = strconv.AppendInt(o, int64(i+1), 10)
 		o = p.field(o, j, "startTime", "departs")
 		o = p.field(o, j, "endTime", "arrives")
+		if l.planned != "" {
+			o = appendStr(append(o, `,"planned":`...), l.planned)
+		}
+		if l.disruption != "" {
+			o = appendStr(append(o, `,"disrupted":true,"disruption":`...), l.disruption)
+		}
 		if v, ok := p.get(j, "duration"); ok {
 			if s, err := strconv.Atoi(v); err == nil {
 				o = strconv.AppendInt(append(o, `,"minutes":`...), int64((s+30)/60), 10)
@@ -298,9 +336,120 @@ func (p *Plugin) journeys(args []byte) error {
 		}
 		o = append(o, ']', '}')
 	}
-	o = appendStr(append(o, `],"times":"UTC (each stop names its time zone)","source":`...), Source)
+	o = append(o, ']')
+	if len(trips) > 0 {
+		o = append(o, `,"held":{"runs":`...)
+		switch {
+		case found < 0:
+			o = appendStr(append(o, `false,"disrupted":true,"disruption":`...), "the journey held no longer runs as it was: "+
+				"the carrier no longer offers its rides at their times")
+		case heldLook.disruption != "":
+			o = appendStr(append(o, `true,"disrupted":true,"disruption":`...), heldLook.disruption)
+		default:
+			o = append(o, `true,"disrupted":false`...)
+		}
+		if found >= 0 {
+			if heldLook.arrives != "" {
+				o = appendStr(append(o, `,"arrives":`...), heldLook.arrives)
+			}
+			o = append(o, `,"changes":[`...)
+			for i, c := range heldLook.changes {
+				if i > 0 {
+					o = append(o, ',')
+				}
+				o = appendStr(o, c)
+			}
+			o = append(o, ']')
+		}
+		o = append(o, '}')
+	}
+	o = appendStr(append(o, `,"times":"UTC (each stop names its time zone)","source":`...), Source)
 	p.out = append(o, '}')
 	return nil
+}
+
+// look: what a journey is as a thing held: its planned leaving, its rides' trip ids, its arrival, when each later ride
+// leaves (its changes), and, when it is disrupted, why in the carrier's terms (the first reason: a ride cancelled, or a
+// leg arriving after the next one leaves).
+type look struct {
+	planned, arrives, disruption string
+	trips, changes               []string
+}
+
+func (p *Plugin) look(j []byte) look {
+	var l look
+	l.planned, _ = p.get(j, "legs.0.scheduledStartTime")
+	l.arrives, _ = p.get(j, "endTime")
+	var prevEnd, prevTo, prevLine string
+	for i, n := 0, p.count(j, "legs"); i < n; i++ {
+		at := "legs." + strconv.Itoa(i) + "."
+		mode, _ := p.get(j, at+"mode")
+		line, _ := p.get(j, at+"displayName")
+		from, _ := p.get(j, at+"from.name")
+		start, _ := p.get(j, at+"startTime")
+		end, _ := p.get(j, at+"endTime")
+		if mode != "WALK" {
+			if t, ok := p.get(j, at+"tripId"); ok {
+				l.trips = append(l.trips, t)
+			}
+			if i > 0 && start != "" {
+				l.changes = append(l.changes, start)
+			}
+			if line == "" {
+				line = "the " + strings.ToLower(mode)
+			}
+		}
+		if c, _ := p.get(j, at+"cancelled"); c == "true" && l.disruption == "" {
+			l.disruption = line + " from " + from + " is cancelled"
+		}
+		if prevEnd != "" && start != "" && later(prevEnd, start) && l.disruption == "" {
+			what := line
+			if mode == "WALK" {
+				what = "the walk"
+			}
+			l.disruption = prevLine + " arrives at " + prevTo + " at " + hm(prevEnd) + " UTC, after " + what + " from " + from +
+				" leaves at " + hm(start) + " UTC: the change is no longer reached"
+		}
+		prevEnd, prevLine = end, line
+		if mode == "WALK" {
+			prevLine = "the walk"
+		}
+		prevTo, _ = p.get(j, at+"to.name")
+	}
+	return l
+}
+
+// strs: an argument that is a list of strings (or one string, its items comma-separated).
+func (p *Plugin) strs(args []byte, key string) []string {
+	var out []string
+	if n := p.count(args, key); n > 0 {
+		for i := 0; i < n; i++ {
+			if v, ok := p.get(args, key+"."+strconv.Itoa(i)); ok && strings.TrimSpace(v) != "" {
+				out = append(out, strings.TrimSpace(v))
+			}
+		}
+		return out
+	}
+	if v, ok := p.get(args, key); ok {
+		for _, x := range strings.Split(v, ",") {
+			if x = strings.TrimSpace(x); x != "" {
+				out = append(out, x)
+			}
+		}
+	}
+	return out
+}
+
+func slicesEqual(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
 }
 
 // leg: one ride or walk of a journey.
@@ -310,6 +459,9 @@ func (p *Plugin) leg(o, j []byte, at string) []byte {
 	o = p.field(o, j, at+"displayName", "line")
 	o = p.field(o, j, at+"headsign", "direction")
 	o = p.field(o, j, at+"agencyName", "carrier")
+	if mode != "WALK" {
+		o = p.field(o, j, at+"tripId", "trip")
+	}
 	o = p.stop(append(o, `,"from":`...), j, at+"from.")
 	o = p.stop(append(o, `,"to":`...), j, at+"to.")
 	dep, _ := p.get(j, at+"startTime")

@@ -13,3 +13,20 @@ tools:                          # the field's operations: find_stops, find_journ
   travel_journeys: read
   travel_departures: read
 provides: {travel: [journey, leg, stop, departure, disruption]}
+# A journey the person settled on, held for them (nina-narratives ontology/fields/travel.yaml watch:; nina-live held/):
+# read again before it leaves and at each change, its disruption her world's statement of the carrier's, the edge
+# ahead(disruption, outside) for her rules when it turns from no to yes.
+watch:
+  journey:
+    hold: "from_id, to_id: its stops' ids; at: its planned leaving time (the journey's planned); trips: its legs' trip ids (each ride's trip), from an earlier travel_journeys answer"
+    read: travel_journeys       # asked with the journey as it was held: its answer's held says how it runs
+    time: at                    # its planned leaving: coming(journey) before it
+    before: [60, 30, 10]        # minutes before it leaves (Transitous's fair use: never more)
+    again: held.changes         # and when each of its later rides leaves, while it goes
+    until: held.arrives         # it arrived: over
+    yes_when: held.disrupted    # a ride cancelled, a change no longer reached, the journey no longer offered
+    words: held.disruption      # in the carrier's terms
+    who: source                 # whose statement: Transitous's (its sources')
+    variable: disrupted         # her world: journey_<id>.disrupted
+    edge: "ahead(disruption, outside)"
+    going: leg                  # while it goes: going(leg)

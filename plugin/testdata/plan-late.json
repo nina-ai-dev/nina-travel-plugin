@@ -1,0 +1,146 @@
+{
+ "requestParameters": {},
+ "debugOutput": {},
+ "from": {
+  "name": "Altstadt Hbf",
+  "lat": 50.1,
+  "lon": 10.2
+ },
+ "to": {
+  "name": "Neustadt Bahnhof",
+  "lat": 51,
+  "lon": 11
+ },
+ "direct": [],
+ "itineraries": [
+  {
+   "duration": 5460,
+   "startTime": "2026-12-10T08:27:00Z",
+   "endTime": "2026-12-10T09:58:00Z",
+   "transfers": 1,
+   "id": "one",
+   "legs": [
+    {
+     "mode": "HIGHSPEED_RAIL",
+     "from": {
+      "name": "Altstadt Hbf",
+      "stopId": "xx-TEST_xx:1000:1",
+      "lat": 50.1,
+      "lon": 10.2,
+      "tz": "Europe/Berlin",
+      "departure": "2026-12-10T08:31:00Z",
+      "scheduledDeparture": "2026-12-10T08:27:00Z",
+      "scheduledTrack": "7",
+      "track": "9"
+     },
+     "to": {
+      "name": "Mittelstadt",
+      "stopId": "xx-TEST_xx:1500:1",
+      "lat": 50.5,
+      "lon": 10.6,
+      "tz": "Europe/Berlin",
+      "arrival": "2026-12-10T09:20:00Z",
+      "scheduledArrival": "2026-12-10T09:16:00Z",
+      "track": "2"
+     },
+     "duration": 2940,
+     "startTime": "2026-12-10T08:31:00Z",
+     "endTime": "2026-12-10T09:20:00Z",
+     "scheduledStartTime": "2026-12-10T08:27:00Z",
+     "scheduledEndTime": "2026-12-10T09:16:00Z",
+     "realTime": true,
+     "scheduled": true,
+     "headsign": "Südhafen",
+     "agencyName": "Testbahn AG",
+     "tripId": "t1",
+     "routeShortName": "11",
+     "tripShortName": "TX 597",
+     "displayName": "TX 597",
+     "cancelled": false,
+     "legGeometry": {
+      "points": "abc",
+      "precision": 6,
+      "length": 3
+     },
+     "alerts": [
+      {
+       "headerText": "Works near Mittelstadt",
+       "descriptionText": "Trains may be up to 10 minutes late <b>until Friday</b>.",
+       "effect": "SIGNIFICANT_DELAYS"
+      }
+     ]
+    },
+    {
+     "mode": "WALK",
+     "from": {
+      "name": "Mittelstadt",
+      "stopId": "xx-TEST_xx:1500:1",
+      "lat": 50.5,
+      "lon": 10.6,
+      "tz": "Europe/Berlin"
+     },
+     "to": {
+      "name": "Mittelstadt Busbahnhof",
+      "stopId": "xx-TEST_xx:1500:9",
+      "lat": 50.501,
+      "lon": 10.601,
+      "tz": "Europe/Berlin"
+     },
+     "duration": 240,
+     "startTime": "2026-12-10T09:20:00Z",
+     "endTime": "2026-12-10T09:24:00Z",
+     "scheduledStartTime": "2026-12-10T09:20:00Z",
+     "scheduledEndTime": "2026-12-10T09:24:00Z",
+     "realTime": false,
+     "scheduled": true,
+     "distance": 212.6,
+     "legGeometry": {
+      "points": "abc",
+      "precision": 6,
+      "length": 3
+     }
+    },
+    {
+     "mode": "BUS",
+     "from": {
+      "name": "Mittelstadt Busbahnhof",
+      "stopId": "xx-TEST_xx:1500:9",
+      "lat": 50.501,
+      "lon": 10.601,
+      "tz": "Europe/Berlin",
+      "departure": "2026-12-10T09:30:00Z",
+      "scheduledDeparture": "2026-12-10T09:30:00Z"
+     },
+     "to": {
+      "name": "Neustadt Bahnhof",
+      "stopId": "xx-TEST_xx:2000:1",
+      "lat": 51,
+      "lon": 11,
+      "tz": "Europe/Berlin",
+      "arrival": "2026-12-10T09:58:00Z",
+      "scheduledArrival": "2026-12-10T09:58:00Z"
+     },
+     "duration": 1680,
+     "startTime": "2026-12-10T09:22:00Z",
+     "endTime": "2026-12-10T09:58:00Z",
+     "scheduledStartTime": "2026-12-10T09:30:00Z",
+     "scheduledEndTime": "2026-12-10T09:58:00Z",
+     "realTime": false,
+     "scheduled": true,
+     "headsign": "Neustadt",
+     "agencyName": "Testbus",
+     "displayName": "Bus 40",
+     "cancelled": false,
+     "legGeometry": {
+      "points": "abc",
+      "precision": 6,
+      "length": 3
+     },
+     "tripId": "t2"
+    }
+   ]
+  }
+ ],
+ "previousPageCursor": "p",
+ "nextPageCursor": "n"
+}

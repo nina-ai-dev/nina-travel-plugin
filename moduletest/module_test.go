@@ -80,7 +80,7 @@ func (s *service) RoundTrip(r *http.Request) (*http.Response, error) {
 func invented() *service {
 	return &service{files: [][2]string{{"geocode?type=STOP&numResults=1&text=Neustadt", "geocode-neustadt.json"},
 		{"geocode?type=STOP&numResults=1&text=Nowhere", "geocode-none.json"}, {"/api/v1/geocode", "geocode.json"},
-		{"/api/v6/plan", "plan.json"}, {"/api/v6/stoptimes", "stoptimes.json"}}}
+		{"fromPlace=xx-LATE", "plan-late.json"}, {"/api/v6/plan", "plan.json"}, {"/api/v6/stoptimes", "stoptimes.json"}}}
 }
 
 func load(t *testing.T, out http.RoundTripper, config string) (*wasmplug.Plugin, *bytes.Buffer) {
@@ -109,17 +109,19 @@ type answer struct {
 		Means                     []string
 	}
 	Journeys []struct {
-		Journey          int
-		Departs, Arrives string
-		Minutes, Changes int
-		Legs             []struct {
-			Means, Line, Direction, Carrier string
-			From, To                        stop
-			Departs, Arrives                string
-			Delay                           *int `json:"delay_minutes"`
-			Cancelled                       bool
-			Walk                            int `json:"walk_metres"`
-			Disruptions                     []disruption
+		Journey                   int
+		Departs, Arrives, Planned string
+		Disrupted                 bool
+		Disruption                string
+		Minutes, Changes          int
+		Legs                      []struct {
+			Means, Line, Direction, Carrier, Trip string
+			From, To                              stop
+			Departs, Arrives                      string
+			Delay                                 *int `json:"delay_minutes"`
+			Cancelled                             bool
+			Walk                                  int `json:"walk_metres"`
+			Disruptions                           []disruption
 		}
 	}
 	Departures []struct {
@@ -127,6 +129,11 @@ type answer struct {
 		Delay                                                        *int `json:"delay_minutes"`
 		Cancelled                                                    bool
 		Disruptions                                                  []disruption
+	}
+	Held *struct {
+		Runs, Disrupted     bool
+		Disruption, Arrives string
+		Changes             []string
 	}
 	Stop, TZ, Times, Source string
 }
@@ -226,6 +233,41 @@ func TestJourneysWithTheirLegs(t *testing.T) {
 	}
 	if _, err := p.Tool(context.Background(), []byte("travel_reserve"), []byte(`{}`)); err == nil {
 		t.Error("CONTROL: a tool it has not")
+	}
+}
+
+// A journey held (nina-narratives ontology/fields/travel.yaml watch:): asked again with its rides' trip ids and its
+// planned leaving time, the answer says whether it still runs as it was, why it is disrupted in the carrier's terms
+// (a ride cancelled, a change no longer reached, no longer offered), when it arrives and when its later rides leave.
+// CONTROLS: a journey asked for without trips has no held; trips without a time are refused before any request.
+func TestAJourneyHeldIsReadAgain(t *testing.T) {
+	s := invented()
+	p, _ := load(t, s, "")
+	a := call(t, p, "travel_journeys", `{"from_id": "xx-TEST_xx:1000:1", "to_id": "xx-TEST_xx:2000:1"}`)
+	if a.Held != nil || a.Journeys[0].Planned != "2026-12-10T08:27:00Z" || a.Journeys[0].Legs[0].Trip != "t1" || a.Journeys[0].Disrupted {
+		t.Fatalf("CONTROL: an ordinary answer: %+v", a)
+	}
+	if j := a.Journeys[1]; !j.Disrupted || !strings.Contains(j.Disruption, "is cancelled") {
+		t.Errorf("the cancelled one is disrupted: %+v", j)
+	}
+	a = call(t, p, "travel_journeys", `{"from_id": "xx-TEST_xx:1000:1", "to_id": "xx-TEST_xx:2000:1", "at": "2026-12-10T08:27:00Z", "trips": ["t1"]}`)
+	if h := a.Held; h == nil || !h.Runs || h.Disrupted || h.Arrives != "2026-12-10T09:58:00Z" || len(h.Changes) != 1 || h.Changes[0] != "2026-12-10T09:30:00Z" || len(a.Journeys) != 1 {
+		t.Fatalf("it runs as it was: %+v %+v", a.Held, a.Journeys)
+	}
+	if !strings.Contains(s.reqs[len(s.reqs)-1], "numItineraries=5") {
+		t.Errorf("looked for among few: %s", s.reqs[len(s.reqs)-1])
+	}
+	a = call(t, p, "travel_journeys", `{"from_id": "xx-TEST_xx:1000:1", "to_id": "xx-TEST_xx:2000:1", "at": "2026-12-10T08:27:00Z", "trips": "t9"}`)
+	if h := a.Held; h == nil || h.Runs || !h.Disrupted || !strings.Contains(h.Disruption, "no longer runs") || len(a.Journeys) != 2 {
+		t.Fatalf("no longer offered: %+v %d", a.Held, len(a.Journeys))
+	}
+	a = call(t, p, "travel_journeys", `{"from_id": "xx-LATE", "to_id": "xx-TEST_xx:2000:1", "at": "2026-12-10T08:27:00Z", "trips": ["t1", "t2"]}`)
+	if h := a.Held; h == nil || !h.Runs || !h.Disrupted || h.Disruption != "the walk arrives at Mittelstadt Busbahnhof at 09:24 UTC, after Bus 40 from Mittelstadt Busbahnhof leaves at 09:22 UTC: the change is no longer reached" {
+		t.Fatalf("a change no longer reached: %+v", a.Held)
+	}
+	n := len(s.reqs)
+	if _, err := p.Tool(context.Background(), []byte("travel_journeys"), []byte(`{"from_id": "a", "to_id": "b", "trips": ["t1"]}`)); err == nil || len(s.reqs) != n {
+		t.Errorf("CONTROL: trips without a time: %v, %d requests", err, len(s.reqs)-n)
 	}
 }
 
