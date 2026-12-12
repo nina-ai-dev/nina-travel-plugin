@@ -5,7 +5,7 @@
 # same on a phone as on a Pi. Its tools are her tasks' (her agent loop's): no rule domain, no card.
 name: travel
 kind: endpoints                 # no Metis domain of its own: its tools are her tasks'
-category: services/information
+category: skills
 version: 0.2.0
 line: "public transport: stops and stations by name, journeys between two of them with their legs, changes, platforms and delays, and the next departures from a stop (timetables of many countries, from Transitous)"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md): her
