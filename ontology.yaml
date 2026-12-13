@@ -7,7 +7,7 @@ entities:
   leg: {class: leg}
   departure: {class: departure}
   disruption: {class: disruption}
-  carrier: {class: service}
+  carrier: {class: service_agent}
 tools:                          # the field's operations: find_stops, find_journeys, next_departures (all reads)
   travel_stops: read
   travel_journeys: read
