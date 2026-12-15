@@ -1,18 +1,5 @@
-# Travel tied to Nina's ontology (nina-narratives methodology/ONTOLOGY-FIRST.md; checked by ontology/providers.py).
-# The field's entities and operations: nina-narratives ontology/fields/travel.yaml.
-ontology: nina_ontology
-entities:
-  stop: {class: stop}
-  journey: {class: journey}
-  leg: {class: leg}
-  departure: {class: departure}
-  disruption: {class: disruption}
-  carrier: {class: service_agent}
-tools:                          # the field's operations: find_stops, find_journeys, next_departures (all reads)
-  travel_stops: read
-  travel_journeys: read
-  travel_departures: read
-provides: {travel: [journey, leg, stop, departure, disruption]}
+# Her host's settings over nina-travel-plugin's tools' fields (nina-live app/adapter.go hostSettings); its port is
+# port.llp.
 # A journey the person settled on, held for them (nina-narratives ontology/fields/travel.yaml watch:; nina-live held/):
 # read again before it leaves and at each change, its disruption her world's statement of the carrier's, the edge
 # ahead(disruption, outside) for her rules when it turns from no to yes.

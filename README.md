@@ -20,8 +20,9 @@ Times are UTC; each stop names its time zone. Each answer names its source.
 
 A WASM module in her own process (her contract: nina-live `wasmplug/ABI.md`), the same file on a Pi, a PC and a
 phone. Installed from a marketplace while she runs, it needs no restart: she loads the module, serves its tools over
-MCP, and offers them to her tasks' agent (her pi-core loop) as its `ontology.yaml` ties them: all three are reads, so
-her rules are not asked; a tool the adapter did not name would be hidden. Her charter gets its `line:`.
+MCP, and offers them to her tasks' agent (her pi-core loop) as its port ties them (`port.llp`, its rows `port.rows`: what each tool is in her ontology's terms): all three are
+reads, so her rules are not asked; a tool the port does not name is hidden. The journey she watches for the person is
+her host's setting, in `host.yaml`. It needs a nina-live that reads a plugin's port (s-bc9a6dee O4). Her charter gets its `line:`.
 
 ## Using Transitous
 

@@ -1,0 +1,17 @@
+% nina-travel-plugin in her ontology's terms (nina-live skills/nina/plugin-writing 4d): its port, checked by the
+% compiler against her classes; port.rows is generated from it by `metisc --rows` with METIS_HOME at nina-narratives
+% (her ontology/port/terms.llp). Its three tools are reads; its notions are her classes; it provides her travel
+% skill. Her host's settings over its tools' fields (the journey it watches) are in host.yaml.
+catalog travel_port 1.
+include "ontology/port/terms.llp".
+
+type travel_own < own {travel_stops travel_journeys travel_departures}.
+
+type travel_notion < notion {stop journey leg departure disruption carrier}.
+stands_for(stop, exact, stop). stands_for(journey, exact, journey). stands_for(leg, exact, leg).
+stands_for(departure, exact, departure). stands_for(disruption, exact, disruption).
+stands_for(carrier, broad, service_agent). % a carrier is one kind of service agent
+
+type travel_skill < skill {travel}.
+provides(travel, journey). provides(travel, leg). provides(travel, stop). provides(travel, departure).
+provides(travel, disruption).
