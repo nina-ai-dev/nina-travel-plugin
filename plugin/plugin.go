@@ -12,7 +12,7 @@ import (
 )
 
 // Version is plugin.yaml's (the release checks the tag against plugin.yaml; a test checks this against it).
-const Version = "0.2.1"
+const Version = "0.3.0"
 
 // UserAgent names the client as Transitous's usage policy asks: application, version, a way of contact.
 const UserAgent = "nina-travel-plugin/" + Version + " (+https://github.com/nina-ai-dev/nina-travel-plugin)"
