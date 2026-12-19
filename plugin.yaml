@@ -6,6 +6,7 @@
 name: travel
 kind: endpoints                 # no Metis domain of its own: its tools are her tasks'
 category: skills
+targets: [host, android]   # the devices it is deployed on (nina-live market/targets.go): computers and Android
 version: 0.3.0
 line: "public transport: stops and stations by name, journeys between two of them with their legs, changes, platforms and delays, and the next departures from a stop (timetables of many countries, from Transitous)"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md): her
